@@ -16,14 +16,6 @@ public class ObjectTypeFieldInfo extends FieldInfo {
         //....
     }
 
-    Object getValue(Object istance){
-       return null;
-    }
 
-
-
-    public String getName(){
-        return "";
-    }
 
 }
