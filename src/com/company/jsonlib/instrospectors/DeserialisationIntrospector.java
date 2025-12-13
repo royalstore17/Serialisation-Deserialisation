@@ -126,10 +126,6 @@ public class DeserialisationIntrospector extends Introspector  {
         }
     }
 
-    /**
-     * Si on doit désérialiser un sous-DTO (objet imbriqué), on reconstruit un mapping
-     * jsonName->FieldInfo pour ce type, sans créer de nouvelle classe.
-     */
     private Map<String, FieldInfo> buildLocalByJsonName(Class<?> type) {
         Map<String, FieldInfo> map = new HashMap<>();
 
