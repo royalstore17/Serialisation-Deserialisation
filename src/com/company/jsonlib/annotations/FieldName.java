@@ -1,4 +1,10 @@
 package com.company.jsonlib.annotations;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+
 /**
 Cette annotation sert à définir un alias à un champ d'un DTO
 Elle doit contenir une propriété override qui permette de "renommer" le champ
@@ -11,5 +17,8 @@ dans un DTO
 
     Lors de la désérialisation, il faudra trouver le champ "prenom" dans le json et NON  firstName.
  **/
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.FIELD)
 public @interface FieldName {
+    String value();
 }
