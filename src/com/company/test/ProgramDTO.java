@@ -1,15 +1,13 @@
 package com.company.test;
 
-import java.util.Arrays;
-
 public class ProgramDTO {
-
     private String name;
     private String code;
     private int domain;
     private boolean limited;
     private CoursDTO[] composition;
 
+    // ✅ obligatoire pour la désérialisation
     public ProgramDTO() {}
 
     public ProgramDTO(String name, String code, int domain, boolean limited, CoursDTO[] composition) {
@@ -22,12 +20,22 @@ public class ProgramDTO {
 
     @Override
     public String toString() {
-        return "ProgramDTO{" +
-                "name='" + name + '\'' +
-                ", code='" + code + '\'' +
-                ", domain=" + domain +
-                ", limited=" + limited +
-                ", composition=" + Arrays.toString(composition) +
-                '}';
+        StringBuilder sb = new StringBuilder("ProgramDTO{");
+        sb.append("name='").append(name).append('\'');
+        sb.append(", code='").append(code).append('\'');
+        sb.append(", domain=").append(domain);
+        sb.append(", limited=").append(limited);
+        sb.append(", composition=");
+        if (composition == null) sb.append("null");
+        else {
+            sb.append("[");
+            for (int i = 0; i < composition.length; i++) {
+                if (i > 0) sb.append(", ");
+                sb.append(composition[i]);
+            }
+            sb.append("]");
+        }
+        sb.append("}");
+        return sb.toString();
     }
 }

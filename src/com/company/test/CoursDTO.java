@@ -1,5 +1,8 @@
 package com.company.test;
 
+/**
+ * DTO représentant un cours.
+ */
 public class CoursDTO {
 
     private String code;
@@ -16,6 +19,10 @@ public class CoursDTO {
         this.maxStudents = maxStudents;
     }
 
+    /**
+     * Méthode utilitaire pour l'affichage en console.
+     * Utilisée uniquement pour les tests et le débogage
+     */
     @Override
     public String toString() {
         return "CoursDTO{" +

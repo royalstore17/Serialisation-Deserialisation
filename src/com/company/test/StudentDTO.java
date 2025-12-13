@@ -1,7 +1,9 @@
 package com.company.test;
 
 import java.util.List;
-
+/**
+ * DTO représentant un Etudiant.
+ */
 public class StudentDTO {
 
     private int id;
@@ -22,6 +24,10 @@ public class StudentDTO {
         this.inscriptions = inscriptions;
     }
 
+    /**
+     * Méthode utilitaire pour l'affichage en console.
+     * Utilisée uniquement pour les tests et le débogage
+     */
     @Override
     public String toString() {
         return "StudentDTO{" +
