@@ -1,4 +1,4 @@
-package com.company.jsonlib.instrospectors;
+package com.company.jsonlib.introspectors;
 
 import com.company.jsonlib.fields.CollectionTypeFieldInfo;
 import com.company.jsonlib.fields.FieldInfo;

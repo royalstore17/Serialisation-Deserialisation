@@ -1,6 +1,6 @@
 package com.company.jsonlib.fields;
 
-import com.company.jsonlib.instrospectors.SerialisationIntrospector;
+import com.company.jsonlib.introspectors.SerialisationIntrospector;
 
 import java.lang.reflect.Field;
 
