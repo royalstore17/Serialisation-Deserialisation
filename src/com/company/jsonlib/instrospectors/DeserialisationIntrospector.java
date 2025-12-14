@@ -1,4 +1,4 @@
-package com.company.jsonlib.introspectors;
+package com.company.jsonlib.instrospectors;
 
 import com.company.jsonlib.fields.CollectionTypeFieldInfo;
 import com.company.jsonlib.fields.FieldInfo;
@@ -111,7 +111,7 @@ public class DeserialisationIntrospector extends Introspector {
 
     private <T> T fromMap(Map<String, Object> map, Class<T> targetType) {
         try {
-            // Instanciation via constructeur vide (obligatoire pour ce TP)
+            // Instanciation via constructeur vide
             Constructor<T> ctor = targetType.getDeclaredConstructor();
             ctor.setAccessible(true);
             T instance = ctor.newInstance();
@@ -133,7 +133,7 @@ public class DeserialisationIntrospector extends Introspector {
                 // conversion selon le type du champ
                 Object converted = convertForField(e.getValue(), fi, targetType);
 
-                // affectation via FieldInfo (réflexion encapsulée)
+                // affectation via FieldInfo
                 fi.fillField(instance, converted);
             }
 

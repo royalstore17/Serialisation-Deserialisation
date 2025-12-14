@@ -1,11 +1,11 @@
 package com.company.jsonlib.fields;
 
-import com.company.jsonlib.introspectors.SerialisationIntrospector;
+import com.company.jsonlib.instrospectors.SerialisationIntrospector;
 
 import java.lang.reflect.Field;
 
 /**
- * FieldInfo spécialisé pour les champs de type OBJET (DTO imbriqué).
+ * Spécialisé pour les champs de type OBJET (DTO imbriqué).
  */
 public class ObjectTypeFieldInfo extends FieldInfo {
 

@@ -1,8 +1,8 @@
 package com.company.jsonlib;
 
-import com.company.jsonlib.introspectors.DeserialisationIntrospector;
-import com.company.jsonlib.introspectors.Introspector;
-import com.company.jsonlib.introspectors.SerialisationIntrospector;
+import com.company.jsonlib.instrospectors.DeserialisationIntrospector;
+import com.company.jsonlib.instrospectors.Introspector;
+import com.company.jsonlib.instrospectors.SerialisationIntrospector;
 
 import java.util.HashMap;
 import java.util.StringTokenizer;
