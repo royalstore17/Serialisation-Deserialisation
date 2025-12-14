@@ -247,14 +247,14 @@ public class MainClass {
         try {
             if (choix == 1) {
 
-                Class<StudentDTO> student = jsonTool.toDTO(json, StudentDTO.class);
-                System.out.println("\n---  StudentDTO reconstruit ---");
+                StudentDTO student = jsonTool.toDTO(json, StudentDTO.class);
+                System.out.println("\n---  Objet StudentDTO reconstruit ---");
                 System.out.println(student);
 
             } else if (choix == 2) {
 
-                Class<ProgramDTO> program = jsonTool.toDTO(json, ProgramDTO.class);
-                System.out.println("\n--- ProgramDTO reconstruit ---");
+                ProgramDTO program = jsonTool.toDTO(json, ProgramDTO.class);
+                System.out.println("\n--- Objet ProgramDTO reconstruit ---");
                 System.out.println(program);
 
             } else {

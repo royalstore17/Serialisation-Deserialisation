@@ -6,7 +6,7 @@ import com.company.jsonlib.annotations.Ignore;
 import java.lang.reflect.Field;
 
 /**
- * Classe abstraite qui représente la "métadonnée" d'un champ Java (Field) dans ton système JSON.
+ * Classe abstraite qui représente la "métadonnée" d'un champ Java (Field) dans le système JSON.
  * Les classes filles (SimpleTypeFieldInfo, ObjectTypeFieldInfo, CollectionTypeFieldInfo)
  * définissent comment :
  *   transformer le champ en JSON (toJson)

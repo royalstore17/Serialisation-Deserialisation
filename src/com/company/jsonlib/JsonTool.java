@@ -12,7 +12,7 @@ import java.util.StringTokenizer;
  *   Point d’entrée de la librairie JSON
  *   Expose les méthodes :
  *      toJson (Object o) : sérialisation DTO → String JSON
- *      toDTO (String jsonString, Class<T> toType) : désérialisation JSON → DTO
+ *      toDTO (String json, Class<T> toType) : désérialisation JSON → DTO
  */
 public class JsonTool {
 
@@ -32,7 +32,6 @@ public class JsonTool {
         Class<?> type = o.getClass();
         Introspector cached = introspectorHashMap.get(type);
 
-        // On veut un introspecteur de sérialisation
         SerialisationIntrospector intro;
         if (cached instanceof SerialisationIntrospector) {
             intro = (SerialisationIntrospector) cached;
@@ -44,24 +43,27 @@ public class JsonTool {
         return intro.toJson(o);
     }
 
-    public <T> Class<T> toDTO(String json, Class<T> toType) {
+    /**
+     * Désérialise un JSON en objet DTO.
+     */
+    public <T> T toDTO(String jsonString, Class<T> toType) {
 
-        if (json == null) return null;
-        json = json.trim();
-        if (json.isEmpty() || json.equals("null")) return null;
+        if (jsonString == null) return null;
+        jsonString = jsonString.trim();
+        if (jsonString.isEmpty() || jsonString.equals("null")) return null;
 
-        // Validation simple : présence de tokens
-        StringTokenizer tokenizer = new StringTokenizer(json, " ;,:{}[]");
+        // Validation simple : vérifier qu'il y a des "tokens"
+        StringTokenizer tokenizer = new StringTokenizer(jsonString, " ;,:{}[]");
         if (!tokenizer.hasMoreTokens()) return null;
 
         Introspector cached = introspectorHashMap.get(toType);
         DeserialisationIntrospector intro;
 
         try {
-            // Création d’une instance vide (OBLIGATOIRE pour la réflexion)
+            // Création d’une instance uniquement pour donner le type à l’introspecteur
             T instance = toType.getDeclaredConstructor().newInstance();
 
-            // Récupération ou création de l’introspecteur
+            // On récupère / crée l’introspecteur de désérialisation
             if (cached instanceof DeserialisationIntrospector) {
                 intro = (DeserialisationIntrospector) cached;
             } else {
@@ -69,15 +71,8 @@ public class JsonTool {
                 introspectorHashMap.put(toType, intro);
             }
 
-            //  Désérialisation réelle
-            T reconstructed = intro.toDTO(json, toType);
-
-            // Affichage pour validation (sans retourner l'objet)
-            System.out.println("\n--- Objet reconstruit par désérialisation ---");
-            System.out.println(reconstructed);
-
-            // Signature respectée : on retourne UNIQUEMENT la classe
-            return toType;
+            // IMPORTANT : ici, on doit retourner l'objet reconstruit, pas la Class
+            return intro.toDTO(jsonString, toType);
 
         } catch (Exception e) {
             throw new RuntimeException(
@@ -87,5 +82,4 @@ public class JsonTool {
             );
         }
     }
-
 }
