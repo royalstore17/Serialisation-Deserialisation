@@ -1,13 +1,16 @@
 package com.company.test;
 
+/**
+ * DTO représentant un Program.
+ */
 public class ProgramDTO {
+
     private String name;
     private String code;
     private int domain;
     private boolean limited;
     private CoursDTO[] composition;
 
-    // ✅ obligatoire pour la désérialisation
     public ProgramDTO() {}
 
     public ProgramDTO(String name, String code, int domain, boolean limited, CoursDTO[] composition) {
@@ -18,23 +21,29 @@ public class ProgramDTO {
         this.composition = composition;
     }
 
+    /**
+     * Affichage lisible en console (multi-lignes)
+     * Utilisé UNIQUEMENT pour les tests / débogage
+     */
     @Override
     public String toString() {
-        StringBuilder sb = new StringBuilder("ProgramDTO{");
-        sb.append("name='").append(name).append('\'');
-        sb.append(", code='").append(code).append('\'');
-        sb.append(", domain=").append(domain);
-        sb.append(", limited=").append(limited);
-        sb.append(", composition=");
-        if (composition == null) sb.append("null");
-        else {
-            sb.append("[");
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("ProgramDTO {\n");
+        sb.append("  name       : ").append(name).append('\n');
+        sb.append("  code       : ").append(code).append('\n');
+        sb.append("  domain     : ").append(domain).append('\n');
+        sb.append("  limited    : ").append(limited).append('\n');
+        sb.append("  composition:\n");
+
+        if (composition == null || composition.length == 0) {
+            sb.append("    (aucun cours)\n");
+        } else {
             for (int i = 0; i < composition.length; i++) {
-                if (i > 0) sb.append(", ");
-                sb.append(composition[i]);
+                sb.append("    - ").append(composition[i]).append('\n');
             }
-            sb.append("]");
         }
+
         sb.append("}");
         return sb.toString();
     }

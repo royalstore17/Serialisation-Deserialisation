@@ -8,13 +8,12 @@ import java.util.Scanner;
 
 /**
  * Classe de test console pour la librairie JsonTool.
- * Objectif
- * Permettre à l'utilisateur de tester :
- *     Sérialisation (Objet → JSON)
- *     Désérialisation (JSON → Objet)
- * Ici, on teste deux DTO :
- *   StudentDTO (avec une liste de CoursDTO)
- *   ProgramDTO (avec un tableau de CoursDTO)
+ * Objectif :
+ *  - Sérialisation (Objet → JSON)
+ *  - Désérialisation (JSON → Objet)
+ * DTO testés :
+ *  - StudentDTO (avec List<CoursDTO>)
+ *  - ProgramDTO (avec CoursDTO[])
  */
 public class MainClass {
 
@@ -24,38 +23,26 @@ public class MainClass {
         JsonTool jsonTool = new JsonTool();
 
         int choix;
-
-        // Boucle principale du menu
         do {
             System.out.println("\n==============================");
-            System.out.println("      MENU PRINCIPAL");
+            System.out.println("          MENU PRINCIPAL");
             System.out.println("==============================");
             System.out.println("1. Sérialisation (Objet -> JSON)");
             System.out.println("2. Désérialisation (JSON -> Objet)");
             System.out.println("0. Quitter");
-            System.out.print("Votre choix : ");
 
-            // Validation pour éviter crash si l'utilisateur tape une lettre
-            while (!scanner.hasNextInt()) {
-                System.out.print("Veuillez entrer un nombre : ");
-                scanner.nextLine();
-            }
-            choix = scanner.nextInt();
-            scanner.nextLine(); // consomme le \n
+            choix = readInt(scanner, "Votre choix : ");
 
             switch (choix) {
                 case 1:
                     serialisationMenu(scanner, jsonTool);
                     break;
-
                 case 2:
                     deserialisationMenu(scanner, jsonTool);
                     break;
-
                 case 0:
                     System.out.println("Fin du programme.");
                     break;
-
                 default:
                     System.out.println("Choix invalide.");
             }
@@ -65,194 +52,47 @@ public class MainClass {
         scanner.close();
     }
 
-    /**
-     * Sous-menu de sérialisation
-     */
+
     private static void serialisationMenu(Scanner scanner, JsonTool jsonTool) {
 
         System.out.println("\n--- SÉRIALISATION ---");
         System.out.println("1. Sérialiser StudentDTO");
         System.out.println("2. Sérialiser ProgramDTO");
-        System.out.print("Votre choix : ");
 
-        int choix;
-        while (!scanner.hasNextInt()) {
-            System.out.print("Veuillez entrer un nombre : ");
-            scanner.nextLine();
-        }
-        choix = scanner.nextInt();
-        scanner.nextLine();
+        int choix = readInt(scanner, "Votre choix : ");
 
         switch (choix) {
             case 1:
                 serialiserStudent(scanner, jsonTool);
                 break;
-
             case 2:
                 serialiserProgram(scanner, jsonTool);
                 break;
-
             default:
                 System.out.println("Choix invalide.");
         }
     }
 
-    /**
-     * Sérialisation d'un StudentDTO (saisie utilisateur).
-     */
-    private static void serialiserStudent(Scanner scanner, JsonTool jsonTool) {
-
-        System.out.println("\n--- Entrez les informations concernant l'étudiant ---");
-
-        System.out.print("ID : ");
-        int id = scanner.nextInt();
-        scanner.nextLine();
-
-        System.out.print("Prénom : ");
-        String firstName = scanner.nextLine();
-
-        System.out.print("Nom : ");
-        String lastName = scanner.nextLine();
-
-        System.out.print("Âge : ");
-        int age = scanner.nextInt();
-        scanner.nextLine();
-
-        System.out.print("Genre : ");
-        String gender = scanner.nextLine();
-
-        // Saisie des cours (List<CoursDTO>)
-        List<CoursDTO> coursList = new ArrayList<>();
-        System.out.println("\n--- Entrez les informations concernant les cours ---");
-
-        System.out.print("Nombre de cours : ");
-        int nbCours = scanner.nextInt();
-        scanner.nextLine();
-
-        for (int i = 0; i < nbCours; i++) {
-            System.out.println("\nCours " + (i + 1));
-
-            System.out.print("Code : ");
-            String code = scanner.nextLine();
-
-            System.out.print("Nom : ");
-            String name = scanner.nextLine();
-
-            System.out.print("Description : ");
-            String description = scanner.nextLine();
-
-            System.out.print("Max étudiants : ");
-            int max = scanner.nextInt();
-            scanner.nextLine();
-
-            coursList.add(new CoursDTO(code, name, description, max));
-        }
-
-        // Création de l'objet StudentDTO
-        StudentDTO student = new StudentDTO(
-                id, firstName, lastName, age, gender, coursList
-        );
-
-        // Sérialisation avec JsonTool
-        String json = jsonTool.toJson(student);
-
-        // Affichage JSON compact + pretty
-        System.out.println("\n--- JSON Généré (une seule ligne) ---");
-        System.out.println(json);
-
-        System.out.println("\n--- JSON Généré (plusieurs lignes) ---");
-        System.out.println(affichage(json));
-    }
-
-    /**
-     * Sérialisation d'un ProgramDTO (saisi utilisateur).
-     * ProgramDTO contient un tableau de CoursDTO[] → test pour "COLLECTION".
-     */
-    private static void serialiserProgram(Scanner scanner, JsonTool jsonTool) {
-
-        System.out.println("\n--- Entrez les informations concernant le programme ---");
-
-        System.out.print("Nom du programme : ");
-        String name = scanner.nextLine();
-
-        System.out.print("Code du programme : ");
-        String code = scanner.nextLine();
-
-        System.out.print("Domaine (entier) : ");
-        int domain = scanner.nextInt();
-        scanner.nextLine();
-
-        System.out.print("Limité ? (true/false) : ");
-        boolean limited = Boolean.parseBoolean(scanner.nextLine().trim());
-
-        System.out.print("Nombre de cours dans la composition : ");
-        int nb = scanner.nextInt();
-        scanner.nextLine();
-
-        CoursDTO[] composition = new CoursDTO[nb];
-        for (int i = 0; i < nb; i++) {
-            System.out.println("\nCours " + (i + 1));
-
-            System.out.print("Code : ");
-            String cCode = scanner.nextLine();
-
-            System.out.print("Nom : ");
-            String cName = scanner.nextLine();
-
-            System.out.print("Description : ");
-            String cDesc = scanner.nextLine();
-
-            System.out.print("Max étudiants : ");
-            int max = scanner.nextInt();
-            scanner.nextLine();
-
-            composition[i] = new CoursDTO(cCode, cName, cDesc, max);
-        }
-
-        // Création ProgramDTO
-        ProgramDTO program = new ProgramDTO(name, code, domain, limited, composition);
-
-        // Sérialisation
-        String json = jsonTool.toJson(program);
-
-        System.out.println("\n--- JSON Généré (une seule ligne) ---");
-        System.out.println(json);
-
-        System.out.println("\n--- JSON Généré (plusieurs lignes) ---");
-        System.out.println(affichage(json));
-    }
-
-    /**
-     * Sous-menu de désérialisation :
-     * Propose à l'utilisateur quel type de DTO reconstruire
-     */
     private static void deserialisationMenu(Scanner scanner, JsonTool jsonTool) {
 
         System.out.println("\n--- DÉSÉRIALISATION ---");
         System.out.println("1. Désérialiser StudentDTO");
         System.out.println("2. Désérialiser ProgramDTO");
-        System.out.print("Votre choix : ");
 
-        int choix;
-        while (!scanner.hasNextInt()) {
-            System.out.print("Veuillez entrer un nombre : ");
-            scanner.nextLine();
-        }
-        choix = scanner.nextInt();
-        scanner.nextLine();
+        int choix = readInt(scanner, "Votre choix : ");
 
-        System.out.println("\nSaisissez ou collez le JSON (sur une seule ligne) :");
-        String json = scanner.nextLine();
+        System.out.println("\nCollez / saisissez le JSON.");
+        System.out.println("Astuce : apres avoir saisi ou collé le json appuyez sur ENTRÉE pour un retour a la ligne puis valider.\n");
+
+        String json = readMultilineJson(scanner);
 
         try {
             if (choix == 1) {
-
                 StudentDTO student = jsonTool.toDTO(json, StudentDTO.class);
-                System.out.println("\n---  Objet StudentDTO reconstruit ---");
+                System.out.println("\n--- Objet StudentDTO reconstruit ---");
                 System.out.println(student);
 
             } else if (choix == 2) {
-
                 ProgramDTO program = jsonTool.toDTO(json, ProgramDTO.class);
                 System.out.println("\n--- Objet ProgramDTO reconstruit ---");
                 System.out.println(program);
@@ -267,9 +107,118 @@ public class MainClass {
         }
     }
 
+
+    private static void serialiserStudent(Scanner scanner, JsonTool jsonTool) {
+
+        System.out.println("\n--- Entrez les informations concernant l'étudiant ---");
+
+        int id = readInt(scanner, "ID : ");
+        String firstName = readLine(scanner, "Prénom : ");
+        String lastName = readLine(scanner, "Nom : ");
+        int age = readInt(scanner, "Âge : ");
+        String gender = readLine(scanner, "Genre : ");
+
+        // Liste de cours
+        System.out.println("\n--- Entrez les informations concernant les cours ---");
+        int nbCours = readInt(scanner, "Nombre de cours : ");
+
+        List<CoursDTO> coursList = new ArrayList<>();
+        for (int i = 0; i < nbCours; i++) {
+            System.out.println("\nCours " + (i + 1));
+            String code = readLine(scanner, "Code : ");
+            String name = readLine(scanner, "Nom : ");
+            String description = readLine(scanner, "Description : ");
+            int max = readInt(scanner, "Max étudiants : ");
+
+            coursList.add(new CoursDTO(code, name, description, max));
+        }
+
+        StudentDTO student = new StudentDTO(id, firstName, lastName, age, gender, coursList);
+
+        String json = jsonTool.toJson(student);
+
+        System.out.println("\n--- JSON Généré (une seule ligne) ---");
+        System.out.println(json);
+
+        System.out.println("\n--- JSON Généré (plusieurs lignes) ---");
+        System.out.println(affichage(json));
+    }
+
+
+    private static void serialiserProgram(Scanner scanner, JsonTool jsonTool) {
+
+        System.out.println("\n--- Entrez les informations concernant le programme ---");
+
+        String name = readLine(scanner, "Nom du programme : ");
+        String code = readLine(scanner, "Code du programme : ");
+        int domain = readInt(scanner, "Domaine (entier) : ");
+        boolean limited = readBoolean(scanner, "Limité ? (true/false) : ");
+
+        int nb = readInt(scanner, "Nombre de cours dans la composition : ");
+
+        CoursDTO[] composition = new CoursDTO[nb];
+        for (int i = 0; i < nb; i++) {
+            System.out.println("\nCours " + (i + 1));
+            String cCode = readLine(scanner, "Code : ");
+            String cName = readLine(scanner, "Nom : ");
+            String cDesc = readLine(scanner, "Description : ");
+            int max = readInt(scanner, "Max étudiants : ");
+
+            composition[i] = new CoursDTO(cCode, cName, cDesc, max);
+        }
+
+        ProgramDTO program = new ProgramDTO(name, code, domain, limited, composition);
+
+        String json = jsonTool.toJson(program);
+
+        System.out.println("\n--- JSON Généré (une seule ligne) ---");
+        System.out.println(json);
+
+        System.out.println("\n--- JSON Généré (plusieurs lignes) ---");
+        System.out.println(affichage(json));
+    }
+
+
+    private static int readInt(Scanner scanner, String prompt) {
+        System.out.print(prompt);
+        while (!scanner.hasNextInt()) {
+            System.out.print("Veuillez entrer un nombre : ");
+            scanner.nextLine();
+        }
+        int v = scanner.nextInt();
+        scanner.nextLine();
+        return v;
+    }
+
+    private static String readLine(Scanner scanner, String prompt) {
+        System.out.print(prompt);
+        return scanner.nextLine();
+    }
+
+    private static boolean readBoolean(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String s = scanner.nextLine().trim().toLowerCase();
+            if (s.equals("true") || s.equals("t") || s.equals("1") || s.equals("oui") || s.equals("y")) return true;
+            if (s.equals("false") || s.equals("f") || s.equals("0") || s.equals("non") || s.equals("n")) return false;
+            System.out.println("Valeur invalide. Entrez true/false.");
+        }
+    }
+
     /**
-     * Affiche un JSON sur plusieurs lignes avec indentation.
+     * Permet de coller un JSON sur UNE ou PLUSIEURS lignes.
+     * L'utilisateur termine en entrant une ligne vide.
      */
+    private static String readMultilineJson(Scanner scanner) {
+        StringBuilder sb = new StringBuilder();
+        while (true) {
+            String line = scanner.nextLine();
+            if (line.trim().isEmpty()) break;
+            sb.append(line.trim());
+        }
+        return sb.toString();
+    }
+
     private static String affichage(String json) {
         StringBuilder out = new StringBuilder();
         int indent = 0;
@@ -302,13 +251,11 @@ public class MainClass {
                     continue;
                 }
             }
-
             out.append(c);
         }
         return out.toString();
     }
 
-    /** Ajoute 2 espaces par niveau d'indentation */
     private static void indent(StringBuilder sb, int level) {
         for (int i = 0; i < level; i++) {
             sb.append("  ");

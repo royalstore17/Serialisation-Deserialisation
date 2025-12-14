@@ -6,27 +6,26 @@ import com.company.jsonlib.annotations.Ignore;
 import java.lang.reflect.Field;
 
 /**
- * Classe abstraite qui représente la "métadonnée" d'un champ Java (Field) dans le système JSON.
+ * Classe abstraite représentant les métadonnées d’un champ Java (Field)
+ * dans le système de sérialisation/désérialisation JSON.
  * Les classes filles (SimpleTypeFieldInfo, ObjectTypeFieldInfo, CollectionTypeFieldInfo)
- * définissent comment :
- *   transformer le champ en JSON (toJson)
- *   remplir le champ lors de la désérialisation (fillField)
+ * définissent
+ *    comment transformer le champ en JSON (toJson)
+ *    comment remplir le champ lors de la désérialisation (fillField).
  */
 public abstract class FieldInfo {
 
-    private String name;
+    private final String name;
 
-    private FieldName overrideAnnotation;
+    private final FieldName overrideAnnotation;
 
-    private Ignore ignoredAnnotation;
+    private final Ignore ignoredAnnotation;
 
-    private Field field;
+    private final Field field;
 
     /**
      * Constructeur : reçoit le Field Java et extrait les infos nécessaires.
-     *  setAccessible(true) permet d'accéder à des champs private
-     *  name = field.getName() récupère le nom Java
-     *
+     * setAccessible(true) permet d'accéder aux champs private.
      */
     public FieldInfo(Field field) {
         this.field = field;
@@ -38,8 +37,10 @@ public abstract class FieldInfo {
         this.ignoredAnnotation = field.getAnnotation(Ignore.class);
     }
 
-    //Accès interne au Field Java (utile pour les classes enfants).
-    protected Field getField() {
+    /**
+     * Accès au Field Java.
+     */
+    public Field getField() {
         return field;
     }
 
@@ -50,41 +51,36 @@ public abstract class FieldInfo {
 
     /**
      * Retourne le nom utilisé dans le JSON.
-     *   Si @FieldName est présent, on utilise la valeur de l'annotation
-     *   Sinon, on utilise le nom Java du champ
+     *   Si @FieldName est présent, on utilise sa valeur
+     *   sinon, on utilise le nom Java du champ
      */
     public String getJsonName() {
         return (overrideAnnotation != null) ? overrideAnnotation.value() : name;
     }
 
-    //Indique si le champ doit être ignoré.
+    // Indique si le champ doit être ignoré (si @Ignore est présent).
     public boolean isIgnored() {
         return ignoredAnnotation != null;
     }
 
-    //Retourne le type Java du champ (String.class, int.class, List.class, etc.)
+    // Retourne le type Java du champ (String.class, int.class, List.class, etc.).
     public Class<?> getFieldType() {
         return field.getType();
     }
 
-    //Lit la valeur du champ sur une instance donnée.
+    /**
+     * Lit la valeur du champ sur une instance donnée.
+     */
     protected Object readValue(Object instance) {
         try {
             return field.get(instance);
         } catch (IllegalAccessException e) {
-            throw new RuntimeException("Impossible de lire le champ: " + field.getName(), e);
+            throw new RuntimeException("Impossible de lire le champ : " + field.getName(), e);
         }
     }
 
-    //Méthode abstraite utilisée surtout en désérialisation
-
     public abstract void fillField(Object instance, Object value);
 
-    /**
-     * Méthode abstraite :
-     *   utilisée en sérialisation
-     *   doit retourner la représentation JSON du champ sous la forme :
-     *   "nomJson":valeurJson
-     */
+
     public abstract String toJson(Object instance);
 }

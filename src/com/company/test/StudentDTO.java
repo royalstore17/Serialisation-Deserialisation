@@ -1,13 +1,14 @@
 package com.company.test;
 
 import java.util.List;
+
 /**
  * DTO représentant un Etudiant.
  */
 public class StudentDTO {
 
     private int id;
-    private String firstName; // (typo conservée)
+    private String firstName;
     private String lastName;
     private int age;
     private String gender;
@@ -15,9 +16,9 @@ public class StudentDTO {
 
     public StudentDTO() {}
 
-    public StudentDTO(int id, String firsName, String lastName, int age, String gender, List<CoursDTO> inscriptions) {
+    public StudentDTO(int id, String firstName, String lastName, int age, String gender, List<CoursDTO> inscriptions) {
         this.id = id;
-        this.firstName = firsName;
+        this.firstName = firstName;
         this.lastName = lastName;
         this.age = age;
         this.gender = gender;
@@ -25,18 +26,31 @@ public class StudentDTO {
     }
 
     /**
-     * Méthode utilitaire pour l'affichage en console.
-     * Utilisée uniquement pour les tests et le débogage
+     * Affichage lisible en console (multi-lignes)
+     * Utilisé UNIQUEMENT pour les tests / débogage
      */
     @Override
     public String toString() {
-        return "StudentDTO{" +
-                "id=" + id +
-                ", firsName='" + firstName + '\'' +
-                ", lastName='" + lastName + '\'' +
-                ", age=" + age +
-                ", gender='" + gender + '\'' +
-                ", inscriptions=" + inscriptions +
-                '}';
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("StudentDTO{\n");
+        sb.append("  id=").append(id).append("\n");
+        sb.append("  firstName='").append(firstName).append("'\n");
+        sb.append("  lastName='").append(lastName).append("'\n");
+        sb.append("  age=").append(age).append("\n");
+        sb.append("  gender='").append(gender).append("'\n");
+        sb.append("  inscriptions=[\n");
+
+        if (inscriptions != null) {
+            for (CoursDTO c : inscriptions) {
+                sb.append("    ").append(c).append("\n");
+            }
+        }
+
+        sb.append("  ]\n");
+        sb.append("}");
+
+        return sb.toString();
     }
+
 }

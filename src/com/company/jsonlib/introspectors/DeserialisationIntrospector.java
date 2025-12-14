@@ -9,6 +9,8 @@ import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
 import java.util.*;
 
 /**
@@ -25,7 +27,6 @@ public class DeserialisationIntrospector extends Introspector {
      * Utile pour gérer @FieldName (renommage) lors de la désérialisation.
      */
     private final Map<String, FieldInfo> byJsonName = new HashMap<>();
-
 
     private String s;  // la chaîne JSON en cours d'analyse
     private int pos;   // index courant dans la chaîne
@@ -72,15 +73,6 @@ public class DeserialisationIntrospector extends Introspector {
         return fromMap(map, dtoType);
     }
 
-
-    /**
-     * Analyse les champs déclarés dans une classe DTO :
-     *   ignore les champs static
-     *   construit un FieldInfo adapté selon le type :
-     *    * SimpleTypeFieldInfo pour les types simples
-     *    * CollectionTypeFieldInfo pour tableaux/collections
-     *    * ObjectTypeFieldInfo pour objets DTO
-     */
     private void introspect(Class<?> type) {
         for (Field field : type.getDeclaredFields()) {
 
@@ -109,9 +101,6 @@ public class DeserialisationIntrospector extends Introspector {
         }
     }
 
-    /**
-     * Détermine si un type est considéré "simple"
-     */
     private boolean isSimpleType(Class<?> t) {
         return t.isPrimitive()
                 || t == String.class
@@ -120,10 +109,6 @@ public class DeserialisationIntrospector extends Introspector {
                 || t == Character.class;
     }
 
-
-    /**
-     * Convertit une Map (issue du JSON) vers une instance du DTO cible
-     */
     private <T> T fromMap(Map<String, Object> map, Class<T> targetType) {
         try {
             // Instanciation via constructeur vide (obligatoire pour ce TP)
@@ -159,10 +144,6 @@ public class DeserialisationIntrospector extends Introspector {
         }
     }
 
-    /**
-     * Construit un mapping local jsonName→FieldInfo pour un type donné.
-     * Utilisé lorsqu’un champ est un DTO imbriqué (ObjectTypeFieldInfo).
-     */
     private Map<String, FieldInfo> buildLocalByJsonName(Class<?> type) {
         Map<String, FieldInfo> map = new HashMap<>();
 
@@ -182,13 +163,6 @@ public class DeserialisationIntrospector extends Introspector {
         return map;
     }
 
-    /**
-     * Convertit une valeur brute (Map/List/String/Number/Boolean) vers le type du champ fi.
-     * - types simples : conversion Number/Boolean/String
-     * - tableaux : List -> Array
-     * - collections : List -> ArrayList (version simple)
-     * - objets DTO : Map -> instance DTO (récursif)
-     */
     private Object convertForField(Object raw, FieldInfo fi, Class<?> ownerType) {
         if (raw == null) return null;
 
@@ -205,18 +179,12 @@ public class DeserialisationIntrospector extends Introspector {
             if (raw instanceof Number) {
                 Number n = (Number) raw;
 
-                if (ft == int.class || ft == Integer.class)
-                    return n.intValue();
-                if (ft == long.class || ft == Long.class)
-                    return n.longValue();
-                if (ft == double.class || ft == Double.class)
-                    return n.doubleValue();
-                if (ft == float.class || ft == Float.class)
-                    return n.floatValue();
-                if (ft == short.class || ft == Short.class)
-                    return n.shortValue();
-                if (ft == byte.class || ft == Byte.class)
-                    return n.byteValue();
+                if (ft == int.class || ft == Integer.class) return n.intValue();
+                if (ft == long.class || ft == Long.class) return n.longValue();
+                if (ft == double.class || ft == Double.class) return n.doubleValue();
+                if (ft == float.class || ft == Float.class) return n.floatValue();
+                if (ft == short.class || ft == Short.class) return n.shortValue();
+                if (ft == byte.class || ft == Byte.class) return n.byteValue();
             }
             return raw;
         }
@@ -233,13 +201,17 @@ public class DeserialisationIntrospector extends Introspector {
             return array;
         }
 
-        // Collection : JSON array => List, puis List -> ArrayList
+        // Collection : JSON array → List, puis List → ArrayList (avec conversion des éléments)
         if (Collection.class.isAssignableFrom(ft) && raw instanceof List<?>) {
             List<?> list = (List<?>) raw;
+
+            // Déterminer le type réel des éléments : List<CoursDTO> -> CoursDTO
+            Class<?> elementType = getCollectionElementType(fi);
+
             ArrayList<Object> out = new ArrayList<>();
-
-            for (Object elem : list) out.add(elem);
-
+            for (Object elem : list) {
+                out.add(convertElement(elem, elementType));
+            }
             return out;
         }
 
@@ -254,11 +226,39 @@ public class DeserialisationIntrospector extends Introspector {
     }
 
     /**
-     * Conversion d'un élément d'un tableau.
-     * Utilisé lors de la désérialisation d’un tableau : List → Array.
+     * Détecte le type générique d’une collection.
      */
+    private Class<?> getCollectionElementType(FieldInfo fi) {
+        try {
+            Type generic = fi.getField().getGenericType();
+
+            if (generic instanceof ParameterizedType) {
+                ParameterizedType pt = (ParameterizedType) generic;
+                Type[] args = pt.getActualTypeArguments();
+
+                if (args != null && args.length == 1) {
+                    Type arg = args[0];
+
+                    if (arg instanceof Class<?>) {
+                        return (Class<?>) arg;
+                    }
+
+                    if (arg instanceof ParameterizedType) {
+                        Type raw = ((ParameterizedType) arg).getRawType();
+                        if (raw instanceof Class<?>) return (Class<?>) raw;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return Object.class;
+    }
+
     private Object convertElement(Object raw, Class<?> targetType) {
         if (raw == null) return null;
+
+        // Si on ne connait pas le type, on renvoie tel quel
+        if (targetType == Object.class) return raw;
 
         if (targetType == String.class) return raw.toString();
 
@@ -271,19 +271,15 @@ public class DeserialisationIntrospector extends Introspector {
             if (raw instanceof Number) {
                 Number n = (Number) raw;
 
-                if (targetType == int.class || targetType == Integer.class)
-                    return n.intValue();
-                if (targetType == long.class || targetType == Long.class)
-                    return n.longValue();
-                if (targetType == double.class || targetType == Double.class)
-                    return n.doubleValue();
-                if (targetType == float.class || targetType == Float.class)
-                    return n.floatValue();
+                if (targetType == int.class || targetType == Integer.class) return n.intValue();
+                if (targetType == long.class || targetType == Long.class) return n.longValue();
+                if (targetType == double.class || targetType == Double.class) return n.doubleValue();
+                if (targetType == float.class || targetType == Float.class) return n.floatValue();
             }
             return raw;
         }
 
-        // élément DTO imbriqué dans tableau
+        // élément DTO imbriqué dans collection/array
         if (raw instanceof Map<?, ?>) {
             @SuppressWarnings("unchecked")
             Map<String, Object> child = (Map<String, Object>) raw;
@@ -293,15 +289,6 @@ public class DeserialisationIntrospector extends Introspector {
         return raw;
     }
 
-    /**
-     * Parse une valeur JSON à la position courante :
-     * - objet { ... } => Map
-     * - tableau [ ... ] => List
-     * - string "..." => String
-     * - true/false => Boolean
-     * - null => null
-     * - nombre => Number (Long ou Double)
-     */
     private Object parseValue() {
         skipSpaces();
         if (pos >= s.length()) return null;
@@ -317,15 +304,11 @@ public class DeserialisationIntrospector extends Introspector {
         return parseNumber();
     }
 
-    /**
-     * Parse un objet JSON { "key": value, ... } => Map<String,Object>
-     */
     private Map<String, Object> parseObject() {
         Map<String, Object> map = new LinkedHashMap<>();
         expect('{');
         skipSpaces();
 
-        // objet vide {}
         if (peek() == '}') { pos++; return map; }
 
         while (true) {
@@ -341,19 +324,14 @@ public class DeserialisationIntrospector extends Introspector {
             char end = expect(',', '}');
             if (end == '}') break;
         }
-
         return map;
     }
 
-    /**
-     * Parse un tableau JSON [value, value, ... ] → List<Object>
-     */
     private List<Object> parseArray() {
         List<Object> list = new ArrayList<>();
         expect('[');
         skipSpaces();
 
-        // tableau vide []
         if (peek() == ']') { pos++; return list; }
 
         while (true) {
@@ -364,13 +342,9 @@ public class DeserialisationIntrospector extends Introspector {
             char end = expect(',', ']');
             if (end == ']') break;
         }
-
         return list;
     }
 
-    /**
-     * Parse une chaîne JSON "...." en gérant les échappements (\", \\, \n, etc.)
-     */
     private String parseString() {
         expect('"');
         StringBuilder sb = new StringBuilder();
@@ -379,7 +353,6 @@ public class DeserialisationIntrospector extends Introspector {
             char c = s.charAt(pos++);
             if (c == '"') break;
 
-            // gestion des échappements
             if (c == '\\') {
                 if (pos >= s.length()) break;
                 char esc = s.charAt(pos++);
@@ -399,18 +372,12 @@ public class DeserialisationIntrospector extends Introspector {
         return sb.toString();
     }
 
-    /**
-     * Parse true/false en Boolean.
-     */
     private Boolean parseBoolean() {
         if (s.startsWith("true", pos)) { pos += 4; return true; }
         if (s.startsWith("false", pos)) { pos += 5; return false; }
         throw new RuntimeException("Bool invalide à la position " + pos);
     }
 
-    /**
-     * Parse null.
-     */
     private void parseNull() {
         if (!s.startsWith("null", pos)) {
             throw new RuntimeException("Null invalide à la position " + pos);
@@ -418,11 +385,6 @@ public class DeserialisationIntrospector extends Introspector {
         pos += 4;
     }
 
-    /**
-     * Parse un nombre JSON :
-     *  retourne Double si présence de '.' ou exponent
-     *  sinon retourne Long
-     */
     private Number parseNumber() {
         int start = pos;
 
@@ -440,9 +402,6 @@ public class DeserialisationIntrospector extends Introspector {
         return Long.parseLong(num);
     }
 
-    /**
-     * Ignore les espaces, tabulations et retours à la ligne.
-     */
     private void skipSpaces() {
         while (pos < s.length()) {
             char c = s.charAt(pos);
@@ -451,16 +410,10 @@ public class DeserialisationIntrospector extends Introspector {
         }
     }
 
-    /**
-     * Regarde le caractère courant sans avancer.
-     */
     private char peek() {
         return (pos >= s.length()) ? '\0' : s.charAt(pos);
     }
 
-    /**
-     * Vérifie que le caractère attendu est présent.
-     */
     private void expect(char expected) {
         skipSpaces();
         if (pos >= s.length() || s.charAt(pos) != expected) {
@@ -469,9 +422,6 @@ public class DeserialisationIntrospector extends Introspector {
         pos++;
     }
 
-    /**
-     * Attend l’un des deux caractères (',' ou '}') et retourne celui trouvé.
-     */
     private char expect(char c1, char c2) {
         skipSpaces();
         if (pos >= s.length()) throw new RuntimeException("Attendu '" + c1 + "' ou '" + c2 + "'");
