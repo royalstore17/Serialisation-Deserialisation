@@ -6,7 +6,7 @@ import java.lang.reflect.Field;
  * Spécialisé pour les champs de TYPE SIMPLE.
  * Rôle :
  *   convertir un champ simple Java en valeur JSON
- * convertir une valeur JSON brute vers le type Java attendu (désérialisation)
+ *   convertir une valeur JSON brute vers le type Java attendu (désérialisation)
  */
 public class SimpleTypeFieldInfo extends FieldInfo {
 
